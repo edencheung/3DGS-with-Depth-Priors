@@ -25,3 +25,5 @@ data/nerf_synthetic/*
 
 # New scripts
 setup.sh
+data_compilation.ipynb
+results.csv
