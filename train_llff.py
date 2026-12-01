@@ -16,7 +16,7 @@ import torchvision
 from os import makedirs
 from random import randint
 from utils.graphics_utils import fov2focal
-from utils.loss_utils import l1_loss, loss_depth_smoothness, patch_norm_mse_loss, patch_norm_mse_loss_global, ssim
+from utils.loss_utils import l1_loss, loss_depth_smoothness, patch_norm_mse_loss, patch_norm_mse_loss_global, ssim, cosine_annealing
 # from utils.loss_utils import mssim as ssim
 from gaussian_renderer import render, render_for_depth, render_for_opa  # , network_gui
 import sys
@@ -94,7 +94,7 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
         # -------------------------------------------------- DEPTH --------------------------------------------
         # Disabled Hard Depth Regularisation
 
-        # To disable, set condition to "if False" or "if False and iteration ..."
+        # To disable, set '--hard_depth_start' > '--iterations' when running
         if iteration > opt.hard_depth_start:
             render_pkg = render_for_depth(viewpoint_cam, gaussians, pipe, background)
             depth = render_pkg["depth"]
@@ -114,6 +114,9 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
             loss_global = patch_norm_mse_loss_global(depth[None,...], depth_mono[None,...], randint(patch_range[0], patch_range[1]), opt.error_tolerance)
             loss_hard += 1 * loss_global
 
+            if opt.hard_annealing:
+                loss_hard = loss_hard * cosine_annealing(iteration - opt.hard_depth_start, opt.iterations - opt.hard_depth_start, opt.hard_eta_min, opt.hard_eta_max)
+
             loss_hard.backward()
 
             # Optimizer step
@@ -125,7 +128,7 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
         
         # Disabled Soft Depth Regularisation
 
-        # To disable, set condition to "if False" or "if False and iteration ..."
+        # To disable, set '--soft_depth_start' > '--iterations' when running
         if iteration > opt.soft_depth_start :
             render_pkg = render_for_opa(viewpoint_cam, gaussians, pipe, background)
             viewspace_point_tensor, visibility_filter = render_pkg["viewspace_points"], render_pkg["visibility_filter"]
@@ -143,6 +146,9 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
 
             loss_global = patch_norm_mse_loss_global(depth[None,...], depth_mono[None,...], randint(patch_range[0], patch_range[1]), opt.error_tolerance)
             loss_pnt += 1 * loss_global
+
+            if opt.soft_annealing:
+                loss_pnt = loss_pnt * cosine_annealing(iteration - opt.soft_depth_start, opt.iterations - opt.soft_depth_start, opt.soft_eta_min, opt.soft_eta_max)
 
             loss_pnt.backward()
 
