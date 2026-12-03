@@ -44,7 +44,7 @@ done
 for pair in "${test_pairs[@]}"; do
     first="${pair%%:*}"   
     second="${pair#*:}"
-    dav2_name="dav2t_annealing_s+h_${first}_${second}"
+    dav2_name="dav2_annealing_s+h_${first}_${second}"
 
     for scene in fern flower fortress horns leaves orchids room trex; do
         dataset="data/llff/$scene"
