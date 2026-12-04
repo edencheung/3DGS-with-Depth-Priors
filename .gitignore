@@ -22,6 +22,11 @@ data/llff/*
 data/nerf_synthetic/*
 !*.gitkeep
 
+results/*
+!results/.gitkeep
+
 
 # New scripts
 setup.sh
+data_compilation.ipynb
+results.csv

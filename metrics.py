@@ -37,7 +37,7 @@ def readImages(renders_dir, gt_dir):
         image_names.append(fname)
     return renders, gts, image_names
 
-def evaluate(model_paths):
+def evaluate(model_paths, store_validation, store_test):
 
     full_dict = {}
     per_view_dict = {}
@@ -53,10 +53,16 @@ def evaluate(model_paths):
         per_view_dict_polytopeonly[scene_dir] = {}
 
         # for acc..
-        test_dir = Path(scene_dir) / "eval"
-        eval_dir = Path(scene_dir) / "eval"
+
+        # Separated out the validation and eval scores
+        test_directory = Path(scene_dir) / "test"
+        eval_directory = Path(scene_dir) / "eval"
+
+        directories = []
+        if store_validation: directories.append(test_directory)
+        if store_test: directories.append(eval_directory)
         
-        for test_dir in [eval_dir]:
+        for test_dir in directories:
             dataset = test_dir.stem
             for method in os.listdir(test_dir):
                 print("Method:", method, dataset)
@@ -111,5 +117,7 @@ if __name__ == "__main__":
     # Set up command line argument parser
     parser = ArgumentParser(description="Training script parameters")
     parser.add_argument('--model_paths', '-m', required=True, nargs="+", type=str, default=[])
+    parser.add_argument('--validation', '-v', action = "store_true")
+    parser.add_argument('--test', '-t', action = "store_true")
     args = parser.parse_args()
-    evaluate(args.model_paths)
+    evaluate(args.model_paths, args.validation, args.test)

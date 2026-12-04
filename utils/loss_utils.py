@@ -12,7 +12,7 @@
 import torch
 import torch.nn.functional as F
 from torch.autograd import Variable
-from math import exp
+from math import exp, cos, pi
 
 
 def normalize(input, mean=None, std=None):
@@ -156,3 +156,5 @@ def _ssim(img1, img2, window, window_size, channel, size_average=True):
     else:
         return ssim_map.mean(1).mean(1).mean(1)
 
+def cosine_annealing(epoch, n_iterations, eta_min = 1.0, eta_max = 2.0):
+    return eta_min + 0.5*(eta_max - eta_min)*(1 + cos(epoch*pi/n_iterations))

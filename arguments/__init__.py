@@ -102,6 +102,14 @@ class OptimizationParams(ParamGroup):
         self.alignment_loss_func = "linear"
         self.alignment_f_scale = 1.0
 
+        self.hard_annealing = False
+        self.hard_eta_max = 1.5
+        self.hard_eta_min = 1.0
+
+        self.soft_annealing = False
+        self.soft_eta_max = 1.5
+        self.soft_eta_min = 1.0
+
         self.shape_pena = 0.001
         self.scale_pena = 0.001
         self.opa_pena = 0.01
