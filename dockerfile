@@ -19,7 +19,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
   libglib2.0-0 \
   && rm -rf /var/lib/apt/lists/*
 # compile only for 50XX cards. Use 8.6/8.9 for 30XX and 40XX respectively
-ARG CUDA_ARCH_LIST="12.0"
+ARG CUDA_ARCH_LIST="8.6;8.9;12.0"
 ENV TORCH_CUDA_ARCH_LIST=${CUDA_ARCH_LIST} \
   CUDA_HOME=/usr/local/cuda \
   MAX_JOBS=2

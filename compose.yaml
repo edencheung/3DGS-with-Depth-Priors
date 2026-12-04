@@ -18,6 +18,23 @@ services:
               count: 1
               capabilities: [gpu]
 
+  depthpro:
+    image: dngaussian-depthpro:v1
+    build:
+      context: .
+      dockerfile: dockerfile.depthpro
+    working_dir: /app
+    volumes:
+      - .:/app
+      - cache:/root/.cache
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
 volumes:
   cache:
     name: dngaussian-cache

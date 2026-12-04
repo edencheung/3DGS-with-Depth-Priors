@@ -1,0 +1,13 @@
+FROM pytorch/pytorch:2.7.1-cuda12.8-cudnn9-devel
+
+# Keep Depth Pro's newer timm separate from the MiDaS training environment.
+COPY submodules/ml-depth-pro-2/pyproject.toml submodules/ml-depth-pro-2/README.md /opt/ml-depth-pro-2/
+COPY submodules/ml-depth-pro-2/src /opt/ml-depth-pro-2/src
+RUN python -m pip install --no-cache-dir \
+    torch==2.7.1 torchvision==0.22.1 \
+    /opt/ml-depth-pro-2 \
+    && python -m pip check \
+    && python -c "from depth_pro_2 import create_model_and_transforms, load_rgb"
+
+WORKDIR /app
+CMD ["python", "scripts/generate_depth_pro_depth.py", "--help"]
