@@ -21,6 +21,7 @@ CUDA_ARCH_LIST="8.6;8.9;12.0" docker compose build
 
 Download the [LLFF dataset](https://drive.google.com/file/d/11PhkBXZZNYTD2emdG1awALlhCnkq7aN-/view?usp=drive_link) and put it under `data/llff/`
 
+You can also download the dataset with depth maps and COLMAP triangulation pre-computed [here]() and skip to the `Train and Evaluate` section directly.
 ## Generate depth maps
 
 ### MiDaS DPT Hybrid (default)
@@ -35,7 +36,7 @@ Output: `data/llff/<scene>/depth_maps/`.
 ### Depth Anything V2 Large
 
 Place `depth_anything_v2_vitl.pth` in
-`submodules/depth-anything-v2/checkpoints/`. To download it [here](https://huggingface.co/depth-anything/Depth-Anything-V2-Large/resolve/main/depth_anything_v2_vitl.pt) if needed.
+`submodules/depth-anything-v2/checkpoints/`. Download it [here](https://huggingface.co/depth-anything/Depth-Anything-V2-Large/resolve/main/depth_anything_v2_vitl.pt) if needed.
 
 Generate maps for all scenes:
 
@@ -50,12 +51,20 @@ Output: `data/llff/<scene>/depth-maps-DAV2/`.
 From `MVPProj`, run this in Windows Command Prompt to triangulate Fern's three training views with their supplied camera poses.
 
 ```bash
-python scripts/triangulate_llff.py data/llff/fern data/llff/fern/3_views --colmap .\colmap-x64-windows-cuda\bin\colmap.exe
+docker compose run --rm dngaussian python scripts/triangulate_llff.py data/llff/fern data/llff/fern/3_views --colmap path/to/colmap
 ```
 
-The model is saved in `DNGaussian/data/llff/fern/3_views/triangulated`.
+To do this for all scenes:
+```bash
+for scene in fern flower fortress horns leaves orchids room trex; do
+  docker compose run --rm dngaussian python scripts/triangulate_llff.py \
+  "data/llff/$scene" "data/llff/$scene/3_views" --colmap path/to/colmap
+done
+```
 
-## Train and evaluate
+Each model is saved in `data/llff/<scene>/6_views/triangulated`. The default is three views.
+
+## Train and Evaluate
 
 Generate the corresponding depth maps first. Train fern with either predictor:
 

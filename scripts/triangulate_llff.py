@@ -97,14 +97,19 @@ def triangulate(scene, output, colmap, n_sparse):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scene", type=Path, help="LLFF scene with images and sparse/0")
-    parser.add_argument("output", type=Path, help="New directory for the sparse reconstruction")
+    parser.add_argument("output", type=Path, nargs="?", help="Output directory (default: <scene>/<n_sparse>_views)")
     parser.add_argument("--colmap", default="colmap", help="Path to COLMAP executable")
-    parser.add_argument("--n-sparse", type=int, default=3)
+    parser.add_argument("--n_sparse", type=int, default=3)
     args = parser.parse_args()
+    output = args.output or args.scene / f"{args.n_sparse}_views"
+    model = output / "triangulated"
+    if all((model / name).is_file() for name in ("cameras.bin", "images.bin", "points3D.txt")):
+        print(f"Using existing triangulation at {model}")
+        return
     colmap = shutil.which(args.colmap)
     if colmap is None:
         parser.error(f"COLMAP executable not found: {args.colmap}")
-    triangulate(args.scene.resolve(), args.output.resolve(), colmap, args.n_sparse)
+    triangulate(args.scene.resolve(), output.resolve(), colmap, args.n_sparse)
 
 
 if __name__ == "__main__":

@@ -98,8 +98,9 @@ class OptimizationParams(ParamGroup):
         self.soft_depth_start = 1000
         self.hard_depth_start = 0
         self.triangulated_dir = ""
-        self.free_space_weight = 0.0
-        self.aligned_depth_weight = 0.0
+        self.aligned_depth_weight = 0.16
+        self.alignment_loss_func = "linear"
+        self.alignment_f_scale = 1.0
 
         self.shape_pena = 0.001
         self.scale_pena = 0.001

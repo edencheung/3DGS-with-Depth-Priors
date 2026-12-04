@@ -17,7 +17,7 @@ from os import makedirs
 from random import randint
 from utils.graphics_utils import fov2focal
 from utils.loss_utils import l1_loss, loss_depth_smoothness, patch_norm_mse_loss, patch_norm_mse_loss_global, patch_mean_mse_loss_global, ssim
-from utils.free_space import build_aligned_priors, free_space_loss, aligned_depth_loss
+from utils.aligned_depth import build_aligned_priors, aligned_depth_loss
 # from utils.loss_utils import mssim as ssim
 from gaussian_renderer import render, render_for_depth, render_for_opa  # , network_gui
 import sys
@@ -43,9 +43,12 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
     gaussians = GaussianModel(dataset.sh_degree)
     scene = Scene(dataset, gaussians)
     priors = None
-    if opt.free_space_weight > 0 or opt.aligned_depth_weight > 0:
+    if opt.aligned_depth_weight > 0:
         priors = build_aligned_priors(
-            scene.getTrainCameras(), opt.triangulated_dir
+            scene.getTrainCameras(), 
+            opt.triangulated_dir,
+            opt.alignment_loss_func,
+            opt.alignment_f_scale
         )
     scene_sprical = RenderScene(dataset, gaussians, spiral=True)
     gaussians.training_setup(opt)
@@ -184,11 +187,6 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
 
         loss_reg += opt.shape_pena*shape_pena + opt.scale_pena*scale_pena + opt.opa_pena*opa_pena
         loss += loss_reg
-
-        if opt.free_space_weight > 0 and iteration > 500:
-            ramp = min(1.0, (iteration - 500) / 500)
-            penalty = free_space_loss(viewpoint_cam, gaussians.get_xyz, opacity, priors)
-            loss += opt.free_space_weight * ramp * penalty
 
         if opt.aligned_depth_weight > 0 and iteration > 1000:
             ramp = min(1.0, (iteration - 1000) / 700)
@@ -417,7 +415,7 @@ if __name__ == "__main__":
     parser.add_argument("--start_checkpoint", type=str, default = None)
     parser.add_argument("--near", type=int, default=0)
     args = parser.parse_args(sys.argv[1:])
-    if (args.free_space_weight > 0 or args.aligned_depth_weight > 0) and not args.triangulated_dir:
+    if (args.aligned_depth_weight > 0) and not args.triangulated_dir:
         if not args.source_path or args.n_sparse < 1:
             parser.error("Pass --source_path and a positive --n_sparse, or specify --triangulated_dir")
         args.triangulated_dir = os.path.join(
@@ -429,7 +427,7 @@ if __name__ == "__main__":
     print("Optimizing " + args.model_path)
 
     # Initialize system state (RNG)
-    safe_state(args.quiet)
+    safe_state(args.quiet, seed=args.seed)
 
     # Start GUI server, configure and run training
     # network_gui.init(args.ip, args.port)
