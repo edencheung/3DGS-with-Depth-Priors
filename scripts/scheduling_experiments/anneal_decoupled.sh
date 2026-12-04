@@ -1,12 +1,17 @@
 # Anneal hard and soft depth supervision independently over paired regimes.
+# Didn't get to run this experiment but would've given the time.
 
 nviews=3
 export CUDA_VISIBLE_DEVICES=0
+
+# The grid of orthogonal hard and soft annealing ranges.
 
 hard_mins=(1.0 1.0 0.5)
 hard_maxs=(2.0 2.0 2.0)
 soft_mins=(2.0 2.0 1.0)
 soft_maxs=(2.0 1.0 2.0)
+
+# Training over the grid
 
 for model in dpt dav2; do
     model_args=()

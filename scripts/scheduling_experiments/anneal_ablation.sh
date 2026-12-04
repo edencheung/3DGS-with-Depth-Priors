@@ -4,12 +4,14 @@
 nviews=3
 export CUDA_VISIBLE_DEVICES=0
 
+# Scheduling hyperparameters chosen by hyperparameter search.
+
 min=1.0
 max=2.0
 experiment_soft="annealing_s_${min}_${max}"
 experiment_hard="annealing_h_${min}_${max}"
 
-# Ablate for both models
+# Ablates for DPT and DAV2 depth predictors, running ablations over all scenes.
 
 for model in dpt dav2; do
 
@@ -19,6 +21,8 @@ for model in dpt dav2; do
 
                 soft_path="${model}_$experiment_soft"
                 hard_path="${model}_$experiment_hard"
+
+                # Ablate away hard depth, keep soft depth
 
                 python train_llff.py  -s $dataset --model_path "$workspace/$soft_path" -r 8 --eval --n_sparse $nviews  --rand_pcd --iterations 6000 --lambda_dssim 0.2 \
                         --densify_grad_threshold 0.0013 --prune_threshold 0.01 --densify_until_iter 6000 --percent_dense 0.01 \
@@ -36,6 +40,8 @@ for model in dpt dav2; do
                 python spiral.py -s $dataset --model_path "$workspace/$soft_path" -r 8 --near 10 
 
                 python metrics.py --model_paths "$workspace/$soft_path" 
+
+                # Ablate away soft depth, keep hard depth
 
                 python train_llff.py  -s $dataset --model_path "$workspace/$hard_path" -r 8 --eval --n_sparse $nviews  --rand_pcd --iterations 6000 --lambda_dssim 0.2 \
                         --densify_grad_threshold 0.0013 --prune_threshold 0.01 --densify_until_iter 6000 --percent_dense 0.01 \

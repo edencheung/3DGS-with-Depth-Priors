@@ -4,8 +4,10 @@
 nviews=3
 export CUDA_VISIBLE_DEVICES=0
 
-# Experiment- Hyperparameter search for joint annealing for both hard and soft depth supervision. 
+# Hyperparameter search for joint annealing for both hard and soft depth supervision. 
 # Try for both DPT and DAV2
+
+# DPT
 
 test_pairs=("0.5:1.5" "0.5:2.0" "1.0:2.0")
 for pair in "${test_pairs[@]}"; do
@@ -39,7 +41,7 @@ for pair in "${test_pairs[@]}"; do
     done
 done
 
-# Experiment 2 - Repeat for DAV2
+# DAV2 
 
 for pair in "${test_pairs[@]}"; do
     first="${pair%%:*}"   
